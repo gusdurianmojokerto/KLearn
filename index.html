@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangeul Breakdown Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #a855f7;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .korean-font {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased overflow-x-hidden">
+
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Navigasi -->
+        <nav class="sticky top-0 z-40 glass-morphism border-b border-slate-200">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="gradient-bg p-2.5 rounded-2xl shadow-lg shadow-indigo-200">
+                        <i data-lucide="sparkles" class="text-white w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Hangeul<span class="text-indigo-600">Breakdown</span></h1>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Premium AI Linguist</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            
+            <!-- Area Input -->
+            <section class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/40 p-6 sm:p-8 border border-white">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                        <i data-lucide="languages" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-xl font-bold">Analisis Kalimat Baru</h2>
+                </div>
+                
+                <div class="relative">
+                    <textarea 
+                        id="sentenceInput"
+                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-3xl p-6 text-xl korean-font min-h-[180px] focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all resize-none placeholder:text-slate-300"
+                        placeholder="Ketik kalimat Korea di sini... (Contoh: 저는 한국어를 공부하고 있어요)"
+                    ></textarea>
+                    
+                    <div class="absolute bottom-4 right-4 flex items-center gap-3">
+                        <button id="clearBtn" class="p-3 text-slate-400 hover:text-slate-600 transition-colors" title="Bersihkan">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                        </button>
+                        <button 
+                            id="analyzeBtn"
+                            class="gradient-bg text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-xl shadow-indigo-200 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                        >
+                            <span id="btnText">Bedah Sekarang</span>
+                            <div id="btnLoader" class="hidden loader"></div>
+                            <i id="btnIcon" data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Area Hasil Analisis -->
+            <div id="resultArea" class="hidden space-y-8 animate-slide-up">
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/40 p-8 border border-white relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-50"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-8">
+                            <span class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] bg-indigo-50 px-4 py-2 rounded-full border border-indigo-100">AI Linguistic Result</span>
+                            <button id="copyBtn" class="text-slate-400 hover:text-indigo-600 flex items-center gap-2 text-xs font-bold transition-colors group">
+                                <i data-lucide="copy" class="w-4 h-4 group-hover:scale-110 transition-transform"></i> SALIN ANALISIS
+                            </button>
+                        </div>
+
+                        <div class="mb-12 text-center">
+                            <h3 id="resOriginal" class="text-4xl sm:text-5xl font-bold korean-font text-slate-900 mb-6 tracking-tight"></h3>
+                            <div class="inline-block px-6 py-2 rounded-2xl bg-slate-900 text-white font-medium italic text-lg shadow-lg">
+                                <span id="resTranslation"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-12">
+                            <div class="flex items-center gap-2 mb-4 text-slate-400">
+                                <i data-lucide="scissors" class="w-4 h-4"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-widest">Segmentasi Kata</span>
+                            </div>
+                            <div id="wordChips" class="flex flex-wrap justify-center gap-3"></div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                                <i data-lucide="layers" class="text-indigo-600 w-5 h-5"></i>
+                                <h4 class="font-bold text-lg">Komponen Tata Bahasa</h4>
+                            </div>
+                            <div id="detailsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
+
+                        <div class="mt-12 p-8 bg-indigo-600 rounded-[2rem] text-white shadow-2xl shadow-indigo-200 relative overflow-hidden">
+                            <div class="relative z-10">
+                                <div class="flex items-center gap-2 mb-3 text-indigo-200">
+                                    <i data-lucide="info" class="w-4 h-4"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest">Kesimpulan Struktur</span>
+                                </div>
+                                <p id="resSummary" class="text-lg font-medium leading-relaxed italic opacity-95"></p>
+                            </div>
+                            <i data-lucide="quote" class="absolute -bottom-8 -right-8 w-40 h-40 text-white/10 rotate-12"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tampilan Kosong -->
+            <div id="emptyState" class="py-24 flex flex-col items-center justify-center text-slate-300 bg-white/50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                <div class="w-20 h-20 rounded-3xl bg-slate-100 flex items-center justify-center mb-6">
+                    <i data-lucide="search" class="w-10 h-10 opacity-20"></i>
+                </div>
+                <p class="font-bold text-slate-400 uppercase tracking-widest text-xs">Masukkan kalimat untuk memulai bedah linguistik</p>
+            </div>
+        </main>
+
+        <footer class="py-8 text-center text-slate-400 text-[10px] uppercase tracking-widest font-bold">
+            Powered by Gemini AI • No Data Saved
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-6 py-3 bg-slate-900 text-white rounded-2xl shadow-2xl opacity-0 translate-y-10 transition-all duration-300 pointer-events-none flex items-center gap-3 border border-white/10">
+        <i id="toastIcon" data-lucide="check" class="w-4 h-4 text-green-400"></i>
+        <span id="toastMsg" class="text-sm font-semibold tracking-tight"></span>
+    </div>
+
+    <script type="module">
+        // API Key disediakan oleh lingkungan eksekusi
+        const apiKey = "AIzaSyAQfbmeyN3hwmu-3l3oaLFNP5AHTGZz_cY"; 
+
+        // Referensi Elemen UI
+        const elements = {
+            sentenceInput: document.getElementById('sentenceInput'),
+            analyzeBtn: document.getElementById('analyzeBtn'),
+            clearBtn: document.getElementById('clearBtn'), 
+            copyBtn: document.getElementById('copyBtn'),
+            btnText: document.getElementById('btnText'),
+            btnIcon: document.getElementById('btnIcon'),
+            btnLoader: document.getElementById('btnLoader'),
+            resultArea: document.getElementById('resultArea'),
+            emptyState: document.getElementById('emptyState'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toastMsg'),
+            toastIcon: document.getElementById('toastIcon'),
+            resOriginal: document.getElementById('resOriginal'),
+            resTranslation: document.getElementById('resTranslation'),
+            resSummary: document.getElementById('resSummary'),
+            wordChips: document.getElementById('wordChips'),
+            detailsGrid: document.getElementById('detailsGrid')
+        };
+
+        const SYSTEM_PROMPT = `Anda adalah ahli linguistik Korea profesional. Bedah kalimat Korea yang diberikan secara detail. Berikan respons dalam format JSON murni: { "original": "Kalimat asli", "translation": "Terjemahan Indonesia yang natural", "breakdown": [ { "word": "kata/partikel asli", "type": "Subjek/Objek/Predikat/Partikel/Akhiran/Keterangan", "meaning": "Arti kata dasar", "grammar_point": "Poin Tata Bahasa (jika ada)", "explanation": "Penjelasan fungsi linguistiknya dalam konteks kalimat ini." } ], "summary": "Analisis singkat tentang pola kalimat." }`;
+
+        function showToast(msg, type = 'success') {
+            elements.toastMsg.innerText = msg;
+            elements.toastIcon.setAttribute('data-lucide', type === 'success' ? 'check-circle-2' : 'alert-circle');
+            lucide.createIcons();
+            elements.toast.classList.remove('opacity-0', 'translate-y-10');
+            elements.toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                elements.toast.classList.add('opacity-0', 'translate-y-10');
+                elements.toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        // Fungsi API Gemini dengan Exponential Backoff
+        async function fetchAIAnalysis(userQuery) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userQuery }] }],
+                            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+                    const result = await response.json();
+                    if (!result.candidates) throw new Error("Gagal mendapatkan respon");
+                    return JSON.parse(result.candidates[0].content.parts[0].text);
+                } catch (err) { 
+                    if (i === 4) throw err; 
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000)); 
+                }
+            }
+        }
+
+        async function analyze() {
+            const text = elements.sentenceInput.value.trim();
+            if (!text) return showToast('Ketik kalimat dulu ya!', 'error');
+            
+            setLoading(true);
+            try {
+                const res = await fetchAIAnalysis(`Analisis kalimat ini: ${text}`);
+                displayResult(res);
+                showToast('Analisis Berhasil');
+            } catch (err) { 
+                console.error(err);
+                showToast('Gagal memanggil AI.', 'error'); 
+            } finally { 
+                setLoading(false); 
+            }
+        }
+
+        function displayResult(data) {
+            elements.emptyState.classList.add('hidden');
+            elements.resultArea.classList.remove('hidden');
+            elements.resOriginal.innerText = data.original;
+            elements.resTranslation.innerText = data.translation;
+            elements.resSummary.innerText = data.summary;
+            
+            // Render Chips
+            elements.wordChips.innerHTML = '';
+            data.breakdown.forEach(item => {
+                const chip = document.createElement('div');
+                chip.className = "flex flex-col items-center bg-indigo-50 border border-indigo-100 px-5 py-3 rounded-2xl shadow-sm";
+                chip.innerHTML = `<span class="korean-font font-bold text-indigo-900 text-lg">${item.word}</span><span class="text-[9px] font-black text-indigo-400 uppercase tracking-tighter mt-1">${item.type}</span>`;
+                elements.wordChips.appendChild(chip);
+            });
+            
+            // Render Details
+            elements.detailsGrid.innerHTML = '';
+            data.breakdown.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "p-5 bg-white border border-slate-100 rounded-3xl hover:border-indigo-100 transition-colors shadow-sm";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <span class="korean-font font-bold text-slate-800 text-lg">${item.word}</span>
+                            <span class="ml-2 text-[10px] font-black text-indigo-400 bg-indigo-50 px-2 py-0.5 rounded-md">${item.grammar_point || item.type}</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400 italic">${item.meaning}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">${item.explanation}</p>`;
+                elements.detailsGrid.appendChild(card);
+            });
+            
+            elements.resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setLoading(isLoading) {
+            elements.analyzeBtn.disabled = isLoading;
+            elements.btnText.classList.toggle('hidden', isLoading);
+            elements.btnIcon.classList.toggle('hidden', isLoading);
+            elements.btnLoader.classList.toggle('hidden', !isLoading);
+        }
+
+        // Event Listeners
+        elements.analyzeBtn.onclick = analyze;
+        elements.clearBtn.onclick = () => { 
+            elements.sentenceInput.value = ''; 
+            elements.sentenceInput.focus(); 
+            elements.resultArea.classList.add('hidden');
+            elements.emptyState.classList.remove('hidden');
+        };
+        
+        elements.copyBtn.onclick = () => {
+            const content = `${elements.resOriginal.innerText}\n"${elements.resTranslation.innerText}"\n\nAnalisis:\n` + Array.from(elements.detailsGrid.children).map(c => `- ${c.querySelector('.korean-font').innerText}: ${c.querySelector('p').innerText}`).join('\n');
+            const textarea = document.createElement('textarea');
+            textarea.value = content; 
+            document.body.appendChild(textarea); 
+            textarea.select();
+            document.execCommand('copy'); 
+            document.body.removeChild(textarea); 
+            showToast('Analisis disalin');
+        };
+
+        window.onload = () => { lucide.createIcons(); };
+    </script>
+</body>
+</html>
