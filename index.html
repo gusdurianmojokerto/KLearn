@@ -185,7 +185,12 @@
     </div>
 
     <script type="module">
-        // API Key disediakan oleh lingkungan eksekusi
+        /**
+         * PENTING UNTUK PENGGUNAAN LOKAL:
+         * Jika Anda menjalankan file ini di komputer Anda sendiri, Anda harus memasukkan kunci API Anda 
+         * di bawah ini. Dapatkan kunci API gratis di https://aistudio.google.com/
+         * Biarkan kosong ("") jika hanya dijalankan di platform Canvas.
+         */
         const apiKey = "AIzaSyAQfbmeyN3hwmu-3l3oaLFNP5AHTGZz_cY"; 
 
         // Referensi Elemen UI
@@ -225,7 +230,13 @@
 
         // Fungsi API Gemini dengan Exponential Backoff
         async function fetchAIAnalysis(userQuery) {
+            // Pastikan API Key tersedia
+            if (!apiKey && typeof __app_id === 'undefined') {
+                throw new Error("API Key tidak ditemukan. Jika dijalankan secara lokal, masukkan kunci API Anda di dalam kode.");
+            }
+
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
             for (let i = 0; i < 5; i++) {
                 try {
                     const response = await fetch(url, {
@@ -237,11 +248,21 @@
                             generationConfig: { responseMimeType: "application/json" }
                         })
                     });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error?.message || `HTTP error! status: ${response.status}`);
+                    }
+
                     const result = await response.json();
-                    if (!result.candidates) throw new Error("Gagal mendapatkan respon");
+                    if (!result.candidates || result.candidates.length === 0) {
+                        throw new Error("AI tidak memberikan respon. Silakan coba lagi.");
+                    }
+
                     return JSON.parse(result.candidates[0].content.parts[0].text);
                 } catch (err) { 
                     if (i === 4) throw err; 
+                    // Exponential backoff: 1s, 2s, 4s, 8s, 16s
                     await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000)); 
                 }
             }
@@ -257,8 +278,8 @@
                 displayResult(res);
                 showToast('Analisis Berhasil');
             } catch (err) { 
-                console.error(err);
-                showToast('Gagal memanggil AI.', 'error'); 
+                console.error("AI Error:", err);
+                showToast(err.message || 'Gagal memanggil AI.', 'error'); 
             } finally { 
                 setLoading(false); 
             }
